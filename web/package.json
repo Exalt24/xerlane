@@ -13,14 +13,14 @@
     "nuxt": "4.7.1",
     "pg": "8.23.1",
     "vue": "3.5.47",
-    "vue-router": "5.6.1"
+    "vue-router": "5.7.1"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "typescript": "5.9.3",
     "vitest": "5.1.2",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.4.1"
   },
   "overrides": {
     "glob": "14.0.7",
