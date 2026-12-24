@@ -134,7 +134,8 @@ def analyze(world: World) -> Analysis:
         wbs_proj = {r.v["wbs_id"]: r.v["proj_id"] for r in alive("PROJWBS")}
         for r in alive("PROJWBS"):
             p = r.v["parent_wbs_id"]
-            if p is not None and wbs_proj.get(p) != r.v["proj_id"]:
+            # The project node hangs under an enterprise structure node that P6 does not write into the export, so its parent is allowed to be absent.
+            if p is not None and r.v["proj_node_flag"] != "Y" and wbs_proj.get(p) != r.v["proj_id"]:
                 reject(r, "MISSING_WBS_PARENT", f"parent_wbs_id {p} is not a WBS element of project {r.v['proj_id']}")
         _wbs_cycles(alive("PROJWBS"), reject)
         wbs_proj = {r.v["wbs_id"]: r.v["proj_id"] for r in alive("PROJWBS")}

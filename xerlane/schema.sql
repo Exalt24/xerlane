@@ -49,9 +49,11 @@ CREATE TABLE IF NOT EXISTS projwbs (
     proj_node_flag  text,
     seq_num         bigint,
     extra           jsonb   NOT NULL DEFAULT '{}',
+    -- the project node's parent is an enterprise structure node that an export does not carry, so only other nodes must point at a stored row
+    parent_in_file  bigint GENERATED ALWAYS AS (CASE WHEN proj_node_flag IS DISTINCT FROM 'Y' THEN parent_wbs_id END) STORED,
     PRIMARY KEY (tenant_id, wbs_id),
     FOREIGN KEY (tenant_id, proj_id) REFERENCES project (tenant_id, proj_id) DEFERRABLE INITIALLY DEFERRED,
-    FOREIGN KEY (tenant_id, parent_wbs_id) REFERENCES projwbs (tenant_id, wbs_id) DEFERRABLE INITIALLY DEFERRED
+    FOREIGN KEY (tenant_id, parent_in_file) REFERENCES projwbs (tenant_id, wbs_id) DEFERRABLE INITIALLY DEFERRED
 );
 
 CREATE TABLE IF NOT EXISTS task (

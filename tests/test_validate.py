@@ -94,6 +94,15 @@ def test_a_rejected_wbs_takes_its_tasks():
     assert all(a.rejected[k][0] == "MISSING_WBS" for k in a.rejected if k[0] == "TASK")
 
 
+def test_the_project_node_may_point_at_a_parent_the_file_does_not_carry():
+    w = base_world()
+    w["PROJWBS"][0].v["parent_wbs_id"] = 777
+    w["PROJWBS"][0].v["proj_node_flag"] = "Y"
+    assert analyze(w).rejected == {}
+    w["PROJWBS"][0].v["proj_node_flag"] = "N"
+    assert analyze(w).rejected[("PROJWBS", 4)][0] == "MISSING_WBS_PARENT"
+
+
 def test_wbs_parent_must_be_in_the_same_project():
     w = base_world()
     w["PROJECT"].append(row("PROJECT", 12, proj_id=11, proj_short_name="Q"))

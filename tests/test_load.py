@@ -8,6 +8,7 @@ from conftest import TENANT, snapshot
 from xerlane import load as loadmod
 from xerlane.load import Change, load_file, task_changes
 from xerlane.db import tenant_tx
+from xerlane.reconcile import reconcile
 
 pytestmark = pytest.mark.db
 
@@ -265,3 +266,17 @@ def test_database_rejects_what_the_validator_would(conn, admin):
     """The schema's own checks are a second line: a cyclic pred_type or backwards dates cannot be written even by hand."""
     with pytest.raises(Exception):
         admin.execute("insert into xerlane.taskpred (tenant_id, task_pred_id, task_id, pred_task_id, proj_id, pred_proj_id, pred_type) values ('t', 1, 1, 2, 1, 1, 'PR_XX')")
+
+
+def test_a_project_node_under_an_enterprise_node_outside_the_file_loads_and_reconciles(conn, tmp_path):
+    tables = gen.build_tables(seed=3, tasks=30)
+    wbs = next(t for t in tables if t.name == "PROJWBS")
+    root = next(r for r in wbs.rows if r[wbs.fields.index("proj_node_flag")] == "Y")
+    root[wbs.fields.index("parent_wbs_id")] = "999999"
+    path = write(tmp_path, tables, "under-eps.xer")
+    r = load_file(conn, TENANT, path)
+    assert r.status == "loaded" and r.quarantined == [] and counts(conn)["task"] == 30
+    assert reconcile(conn, TENANT, path).ok
+    with tenant_tx(conn, TENANT) as cur:
+        cur.execute("select parent_wbs_id, parent_in_file from projwbs where proj_node_flag = 'Y'")
+        assert cur.fetchone() == (999999, None)
