@@ -8,7 +8,7 @@ Loads Primavera XER schedules, cost exports and model data into PostgreSQL per c
 
 *A real run on an invented schedule (transcript: [docs/demo-transcript.txt](docs/demo-transcript.txt)). Load, reconcile passing, three planted defects set aside with their reasons, then one cent of damage in the database found by reconcile.*
 
-**925 tests. Every mutant killed in eight modules (1,757 in all). 41 more tests on the web app. A 6 MB file of 65,686 rows loaded in 3.1 s.** Measured 2026-11-07, numbers and commands below.
+**927 tests. Every mutant killed in eight modules (1,758 in all). 41 more tests on the web app. A 6 MB file of 65,686 rows loaded in 3.1 s.** Mutant and test counts as of 2026-12-24, timings from 2026-11-06, commands below.
 
 ## What it is and why
 
@@ -83,17 +83,21 @@ Every command, its arguments and its exit codes are in [docs/commands.md](docs/c
 
 ## Measured results
 
-All numbers are from my runs on 2026-11-06 (Windows 11, Python 3.13, PostgreSQL 17 in Docker on the same machine).
+Timings are from my runs on 2026-11-06 (Windows 11, Python 3.13, PostgreSQL 17 in Docker on the same machine).
 
 | What | Result | How |
 |---|---|---|
-| Tests | 925 passing in Python (the XER side, the Autodesk connector, the cost loader, the earned value report, users and the command line, Hypothesis property tests among them) and 41 for the web app | `python -m pytest`, and `cd web && npm run build && npm test` |
-| Mutants | 1,345 derived from the syntax tree of seven modules, 1,345 killed, 0 survived | `python tests/mutation_check.py --module parse` (and validate, load, reconcile, db, cost, evm); per module totals in [docs/mutation-results.txt](docs/mutation-results.txt) |
+| Tests | 927 passing in Python (the XER side, the Autodesk connector, the cost loader, the earned value report, users and the command line, Hypothesis property tests among them) and 41 for the web app | `python -m pytest`, and `cd web && npm run build && npm test` |
+| Mutants | 1,346 derived from the syntax tree of seven modules, 1,346 killed, 0 survived | `python tests/mutation_check.py --module parse` (and validate, load, reconcile, db, cost, evm); per module totals in [docs/mutation-results.txt](docs/mutation-results.txt) |
 | Mutants, APS connector | 412 derived from the syntax tree of `xerlane/aps.py`, 412 killed, 0 survived; run by hand, not in CI | `python tests/mutation_check_aps.py` |
 | Load, 6.1 MB | 65,686 rows (20,000 tasks, 34,965 links, 10,677 assignments) in 3.1 s (three runs: 3.0, 3.1, 3.3); reloading the same file 1.6 s | `python tools/make_sample_xer.py --seed 11 --tasks 20000` then `load` |
 | Parse alone, same file | 0.7 s | `parse_file` |
 | Rust tokenizer, same 6 MB file | Same output as the Python parser on 461 files, red on two planted breakages; 37 ms fastest of 21 runs, where `parse_file` takes 629 ms and also hashes and types the fields | `python tools/xer_conformance.py`, `python tools/xer_bench.py` ([output](docs/rust-tokenizer-run.txt)) |
 | Reconcile, same file | 0.4 s | `reconcile` |
+
+## Public sample files
+
+On 2026-12-24 the loader ran on 13 XER files from five public repositories. The first run found a real bug. It set aside whole schedules because a project's own WBS node names a parent that the export does not carry. After the fix, the two large files load with nothing set aside: 4,236 tasks and 7,586 links in one, 66 tasks and 84 links in the other. Three other files also load clean, two load with errors and six are rejected with a reason. Sources, licences and each result are in [docs/public-samples.md](docs/public-samples.md). No sample file is committed.
 
 ## What was hard
 
@@ -106,7 +110,7 @@ All numbers are from my runs on 2026-11-06 (Windows 11, Python 3.13, PostgreSQL 
 
 ```
 python tools/pg.py up        # the tests need the container; a missing database fails them, it never skips them
-python -m pytest             # 925 tests
+python -m pytest             # 927 tests
 python tests/mutation_check.py --module parse    # one module at a time; --summary totals them
 ```
 
@@ -118,7 +122,7 @@ CI runs the same suite against a PostgreSQL 17 service container, plus a `rust` 
 
 ## Limits
 
-- The test schedules come from `tools/make_sample_xer.py`, which writes the files from the XER layout and the Oracle table and column names, with planted defects. The parts Oracle does not publish are listed in this repo.
+- The test schedules come from `tools/make_sample_xer.py`, which writes the files from the XER layout and the Oracle table and column names, with planted defects. Public sample files were run by hand ([docs/public-samples.md](docs/public-samples.md)) and are not in the tests. The parts Oracle does not publish are listed in this repo.
 - The file syntax comes from two open source readers and a National Archives registry entry. It covers the header line, `%T`, `%F`, `%R`, `%E`, tab delimited, cp1252 and date shapes. Oracle's pages name the tables and columns but not the syntax. Column types are inferred from column names. [docs/NOT_CONFIRMED.md](docs/NOT_CONFIRMED.md) lists 15 things no loaded page settles and what the code does about each.
 - The Rust crate re-reads the file structure only, from the same notes on the layout as the Python parser. A misreading they share goes unseen. It is not a loader.
 - Seven tables are modeled. About 60 others in the data map are read, counted, reported as `UNMODELED_TABLE` and not loaded.

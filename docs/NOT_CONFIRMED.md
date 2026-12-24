@@ -25,4 +25,4 @@ rejected or quarantined, not read by guesswork.
 12. **The Contractor XER variant.** Oracle says it exists and differs. xerlane has no way to tell the two apart from a file and models the Primavera PM tables only.
 13. **Tables xerlane does not model** (about 60, among them CURRTYPE, ACTVCODE, UDFVALUE, TASKMEMO, RSRCRATE). They are read, counted and reported as UNMODELED_TABLE with their row count; their rows are not loaded.
 14. **Cost and commitment exports and third-party API data.** Oracle's XER has resource assignment costs (TASKRSRC); no loaded page describes a commitment export. xerlane loads XER only.
-15. **A real P6 export.** None was available. Every file xerlane has read was written by `tools/make_sample_xer.py` from the description above.
+15. **Real P6 exports.** xerlane was built against files written by `tools/make_sample_xer.py`. On 2026-12-24 it was run on public sample files for the first time ([public-samples.md](public-samples.md)). Nothing here was checked against P6 itself.
